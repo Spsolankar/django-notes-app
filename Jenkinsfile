@@ -19,7 +19,7 @@ pipeline{
                 echo "Pushing image to DockerHub"
 
                 withCredentials([usernamePassword(
-                    credentialsId: 'dockerhubCred',
+                    credentialsId: 'dockerHubCred',
                     usernameVariable: 'dockerHubUser',
                     passwordVariable: 'dockerHubPass'
                 )]) {
