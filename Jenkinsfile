@@ -14,11 +14,25 @@ pipeline{
             dockerbuild("notes-app","latest")
             }
         }
-        stage("Push to DockerHub"){
-            steps{
-                dockerpush("dockerHubCred","notes-app","latest")
-            }
+       stage("Push to DockerHub") {
+    steps {
+        echo "Pushing image to DockerHub"
+
+        withCredentials([usernamePassword(
+            credentialsId: 'dockerhubCred',
+            usernameVariable: 'dockerHubUser',
+            passwordVariable: 'dockerHubPass'
+        )]) {
+            sh '''
+                echo "$dockerHubPass" | docker login -u "$dockerHubUser" --password-stdin
+
+                docker image tag notes-app:latest "$dockerHubUser/notes-app:latest"
+
+                docker push "$dockerHubUser/notes-app:latest"
+            '''
         }
+    }
+}
         stage("Deploy"){
             steps{
                 deploy()
