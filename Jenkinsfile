@@ -1,42 +1,46 @@
-@Library('Shared')_
-pipeline{
-    agent { label 'dev-server'}
-    
-    stages{
-        stage("Code clone"){
-            steps{
-                sh "whoami"
-            clone("https://github.com/Spsolankar/django-notes-app.git","main")
-            }
-        }
-        stage("Code Build"){
-            steps{
-            dockerbuild("notes-app","latest")
-            }
-        }
-       stage("Push to DockerHub") {
-            steps {
-                echo "Pushing image to DockerHub"
+@Library('Shared') _
+pipeline {
+    agent { label "vinod" }
 
-                withCredentials([usernamePassword(
-                    credentialsId: 'dockerHubCred',
-                    usernameVariable: 'dockerHubUser',
-                    passwordVariable: 'dockerHubPass'
-                )]) {
-                    sh '''
-                        echo "$dockerHubPass" | docker login -u "$dockerHubUser" --password-stdin
-                        docker image tag notes-app:latest "$dockerHubUser/notes-app:latest"
-                        docker push "$dockerHubUser/notes-app:latest"
-                    '''
+    stages {
+        stage("Hello"){
+            steps{
+                script{
+                    hello()
                 }
             }
         }
-                   
-        stage("Deploy"){
-            steps{
-                deploy()
+        stage("Code") {
+            steps {
+              script{
+                clonecode(
+                    "https://github.com/Spsolankar/django-notes-app.git", 
+                    "main"
+                    )
+              }
             }
         }
-        
+         stage("Build") {
+            steps {
+                 script{
+                docker_build("notes-app","latest","trainwithshubham")
+                 }
+            }
+        }
+
+        stage("Push to DockerHub") {
+            steps {
+               script {
+                   docker_push("notes_app","latest","solankars")
+               }
+            }
+        }
+
+        stage("Deploy") {
+            steps {
+                echo "Deploying the application"
+                sh "docker compose up -d"
+            }
+        }
     }
 }
