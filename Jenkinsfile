@@ -6,7 +6,7 @@ pipeline{
         stage("Code clone"){
             steps{
                 sh "whoami"
-            clone("https://github.com/LondheShubham153/django-notes-app.git","main")
+            clone("https://github.com/Spsolankar/django-notes-app.git","main")
             }
         }
         stage("Code Build"){
@@ -14,9 +14,9 @@ pipeline{
             dockerbuild("notes-app","latest")
             }
         }
-        stage("Push to DockerHub"){
+        stage("Push to Dockerhub"){
             steps{
-                dockerpush("dockerHubCreds","notes-app","latest")
+                dockerpush("dockerhubCreds","notes-app","latest")
             }
         }
         stage("Deploy"){
