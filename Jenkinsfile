@@ -16,7 +16,7 @@ pipeline{
         }
         stage("Push to Dockerhub"){
             steps{
-                dockerpush("dockerhubCreds","notes-app","latest")
+                dockerpush("dockerhubCred","notes-app","latest")
             }
         }
         stage("Deploy"){
